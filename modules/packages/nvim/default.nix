@@ -30,6 +30,11 @@
         default = true;
       };
 
+      scala = mkOption {
+        type = bool;
+        default = true;
+      };
+
       zig = mkOption {
         type = bool;
         default = true;
@@ -54,6 +59,7 @@
       ++ (lib.optional opts.languages.nix latestPkgs.nil)
       ++ (lib.optional opts.languages.graphql latestPkgs.graphql-language-service-cli)
       ++ (lib.optionals opts.languages.python [ latestPkgs.ruff latestPkgs.ty ])
+      ++ (lib.optionals opts.languages.scala [ latestPkgs.sbt latestPkgs.scala ])
       ++ (lib.optionals opts.languages.zig [ latestPkgs.zls ])
     );
 
@@ -201,7 +207,18 @@
                 "requireRootPattern" = true;
               };
             })
-            // (lib.optionalAttrs opts.languages.python {
+            // (lib.optionalAttrs opts.languages.scala {
+              "metals" = {
+                "command" = "metals";
+                "filetypes" = ["scala" "sbt"];
+                "rootPatterns" = ["build.sbt"];
+                "initializationOptions" = {
+                  "compilerOptions" = { "completionCommand" = "bloop"; };
+                  "isHttpEnabled" = true;
+                };
+              };
+            })
+            // (lib.optionalAttrs opts.languages.zig {
               "zig" = {
                 "command" = "zls";
                 "filetypes" = ["zig"];
