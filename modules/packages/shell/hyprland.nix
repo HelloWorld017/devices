@@ -67,6 +67,10 @@ in
             };
           };
 
+          render = {
+            use_shader_blur_blend = true;
+          };
+
           decoration = {
             rounding = 15;
 
@@ -80,9 +84,19 @@ in
 
             blur = {
               enabled = true;
+              proportional = true;
+              variant = "frost";
               size = 12;
               passes = 1;
-              vibrancy = 0.1696;
+              noise = 0.2;
+              vibrancy = 0.3;
+            };
+
+            wobble = {
+              enabled = true;
+              intensity = 0.6;
+              stiffness = 160.0;
+              damping = 9.0;
             };
           };
 
