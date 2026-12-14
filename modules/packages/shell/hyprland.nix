@@ -22,6 +22,12 @@ in
     };
 
     pkgs.shell.hyprland = {
+      blurVariant = mkOption {
+        type = types.enum [ "drops" "frost" ];
+        default = "drops";
+        description = "Variant of blur";
+      };
+
       scale = mkOption {
         type = float;
         default = 1.5;
@@ -82,19 +88,28 @@ in
               color_inactive = "rgba(00000000)";
             };
 
-            blur = {
-              enabled = true;
-              proportional = true;
-              variant = "frost";
-              size = 12;
-              passes = 1;
-              noise = 0.2;
-              vibrancy = 0.3;
-            };
+            blur = lib.mkMerge [
+              {
+                enabled = true;
+                proportional = true;
+                size = 12;
+                vibrancy = 0.3;
+              }
+              (lib.mkIf (opts.hyprland.blurVariant == "frost") {
+                variant = "frost";
+                passes = 1;
+                noise = 0.2;
+              })
+              (lib.mkIf (opts.hyprland.blurVariant == "drops") {
+                variant = "drops";
+                passes = 3;
+                noise = 0.14;
+              })
+            ];
 
             wobble = {
               enabled = true;
-              intensity = 0.6;
+              intensity = 0.2;
               stiffness = 160.0;
               damping = 9.0;
             };
