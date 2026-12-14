@@ -1,49 +1,32 @@
-{ pkgs, latestPkgs, config, lib, ... }:
-{
+{ pkgs, latestPkgs, config, lib, ... }: let
+  availableLanguages = [
+    "elixir"
+    "graphql"
+    "nix"
+    "python"
+    "rust"
+    "scala"
+    "zig"
+  ];
+in {
   options = let
     inherit (lib) mkOption types;
-    inherit (types) bool;
+    inherit (types) enum listOf;
   in {
-    pkgs.nvim.languages = {
-      elixir = mkOption {
-        type = bool;
-        default = false;
-      };
-
-      graphql = mkOption {
-        type = bool;
-        default = false;
-      };
-
-      nix = mkOption {
-        type = bool;
-        default = true;
-      };
-
-      python = mkOption {
-        type = bool;
-        default = true;
-      };
-
-      rust = mkOption {
-        type = bool;
-        default = true;
-      };
-
-      scala = mkOption {
-        type = bool;
-        default = true;
-      };
-
-      zig = mkOption {
-        type = bool;
-        default = true;
-      };
+    pkgs.nvim.languages = mkOption {
+      type = listOf (enum availableLanguages);
+      default = availableLanguages;
     };
   };
 
   config = let
+    inherit (lib) genAttrs;
+
     opts = config.pkgs.nvim;
+    languages = genAttrs
+      availableLanguages
+      (name: builtins.elem name opts.languages);
+
     jsFileTypes = [
       "javascript" "javascript.tsx" "javascriptreact"
       "typescript" "typescript.tsx" "typescriptreact"
@@ -56,11 +39,11 @@
         latestPkgs.oxlint
         latestPkgs.tree-sitter
       ]
-      ++ (lib.optional opts.languages.nix latestPkgs.nil)
-      ++ (lib.optional opts.languages.graphql latestPkgs.graphql-language-service-cli)
-      ++ (lib.optionals opts.languages.python [ latestPkgs.ruff latestPkgs.ty ])
-      ++ (lib.optionals opts.languages.scala [ latestPkgs.sbt latestPkgs.scala ])
-      ++ (lib.optionals opts.languages.zig [ latestPkgs.zls ])
+      ++ (lib.optional languages.nix latestPkgs.nil)
+      ++ (lib.optional languages.graphql latestPkgs.graphql-language-service-cli)
+      ++ (lib.optionals languages.python [ latestPkgs.ruff latestPkgs.ty ])
+      ++ (lib.optionals languages.scala [ latestPkgs.metals ])
+      ++ (lib.optionals languages.zig [ latestPkgs.zls ])
     );
 
     home.programs.neovim = {
@@ -71,10 +54,10 @@
         + (builtins.readFile ./assets/init.nvim)
         + (lib.strings.join "\n" (
           []
-          ++ (lib.optional opts.languages.elixir ''
+          ++ (lib.optional languages.elixir ''
             call extend(g:coc_global_extensions, [ 'coc-elixir' ])
           '')
-          ++ (lib.optional opts.languages.rust ''
+          ++ (lib.optional languages.rust ''
             call extend(g:coc_global_extensions, [ 'coc-rust-analyzer' ])
           '')
         ));
@@ -175,21 +158,21 @@
                 "requireRootPattern" = true;
               };
             })
-            // (lib.optionalAttrs opts.languages.graphql {
+            // (lib.optionalAttrs languages.graphql {
               "graphql" = {
                 "command" = "graphql-lsp";
                 "args" = ["server" "-m" "stream"];
                 "filetypes" = ["graphql"];
               };
             })
-            // (lib.optionalAttrs opts.languages.nix {
+            // (lib.optionalAttrs languages.nix {
               "nix" = {
                 "command" = "nil";
                 "filetypes" = ["nix"];
                 "rootPatterns" = ["flake.nix"];
               };
             })
-            // (lib.optionalAttrs opts.languages.python {
+            // (lib.optionalAttrs languages.python {
               "ruff" = {
                 "command" = "ruff";
                 "args" = ["server"];
@@ -198,7 +181,7 @@
                 "requireRootPattern" = true;
               };
             })
-            // (lib.optionalAttrs opts.languages.python {
+            // (lib.optionalAttrs languages.python {
               "ty" = {
                 "command" = "ty";
                 "args" = ["server"];
@@ -207,7 +190,7 @@
                 "requireRootPattern" = true;
               };
             })
-            // (lib.optionalAttrs opts.languages.scala {
+            // (lib.optionalAttrs languages.scala {
               "metals" = {
                 "command" = "metals";
                 "filetypes" = ["scala" "sbt"];
@@ -218,7 +201,7 @@
                 };
               };
             })
-            // (lib.optionalAttrs opts.languages.zig {
+            // (lib.optionalAttrs languages.zig {
               "zig" = {
                 "command" = "zls";
                 "filetypes" = ["zig"];
