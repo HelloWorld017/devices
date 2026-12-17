@@ -65,6 +65,7 @@ in {
 
       gesture = [
         { fingers = 3; direction = "horizontal"; action = "workspace"; }
+        { fingers = 3; mods = "SHIFT"; direction = "horizontal"; action = "scroll_move"; }
       ];
     };
 
@@ -94,6 +95,17 @@ in {
       # Workspace: Super + Shift + Num
       (mkNum "${mainMod} + SHIFT" "window.move"
         (map (workspace: { inherit workspace; follow = false; }) (lib.range 1 10)))
+
+      # Scrolling Workspace: Super + Shift + Scroll
+      (bind "${mainMod} + SHIFT + mouse_down" "focus" [{ direction = "left"; }])
+      (bind "${mainMod} + SHIFT + mouse_up" "focus" [{ direction = "right"; }])
+
+      # Sidebar Workspace: Super + Grave / Super + Shift + Grave
+      (bind "${mainMod} + grave" "workspace.toggle_special" ["sidebar"])
+
+      # Scratch Workspace: Super + Minus / Super + Shift + Minus
+      (bind "${mainMod} + minus" "workspace.toggle_special" ["scratch"])
+      (bind "${mainMod} + SHIFT + minus" "window.move" [{ workspace = "special:scratch"; follow = false; }])
 
       # Launcher: Alt + Space
       (bind "ALT + Space" "exec_cmd" ["pkill anyrun || anyrun"])

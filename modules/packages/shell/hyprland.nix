@@ -24,7 +24,7 @@ in
     pkgs.shell.hyprland = {
       blurVariant = mkOption {
         type = types.enum [ "drops" "frost" ];
-        default = "drops";
+        default = "frost";
         description = "Variant of blur";
       };
 
@@ -115,6 +115,23 @@ in
             };
           };
 
+          animation = [
+            {
+              leaf = "specialWorkspaceIn";
+              enabled = true;
+              speed = 3;
+              curve = "default";
+              style = "slidefade 1%";
+            }
+            {
+              leaf = "specialWorkspaceOut";
+              enabled = true;
+              speed = 4;
+              curve = "default";
+              style = "slidefade 1%";
+            }
+          ];
+
           group = {
             groupbar = {
               render_titles = false;
@@ -148,6 +165,10 @@ in
             };
           };
 
+          scrolling = {
+            fullscreen_on_one_column = false;
+          };
+
           xwayland = {
             force_zero_scaling = true;
           };
@@ -173,6 +194,8 @@ in
         workspace_rule = [
           { workspace = "w[tv1]s[false]"; gaps_out = 0; gaps_in = 0; }
           { workspace = "f[1]s[false]"; gaps_out = 6; gaps_in = 0; }
+          { workspace = "special:scratch"; layout = "scrolling"; }
+          { workspace = "special:sidebar"; layout = "lua:sidebar"; }
         ];
 
         window_rule = [
@@ -184,12 +207,38 @@ in
           { match.class = "^(praat)$"; float = true; }
           { match.class = "^(it.catboy.ripdrag)$"; pin = true; }
           { match.class = "^(better_control.py)$"; float = true; size = "1024 600"; }
+          { match.class = "^(spotify)$"; workspace = "special:scratch"; scrolling_width = 0.4; }
+          { match.class = "^(keeless-desktop)$"; workspace = "special:sidebar"; }
+          { match.class = "^(org.telegram.desktop)$"; workspace = "special:sidebar"; }
+          { match.class = "^(org.telegram.desktop|keeless-desktop|spotify)$"; focus_on_activate = true; }
         ];
       };
 
       plugins = with pkgs.hyprlandPlugins; [
         hy3
       ];
+
+      extraConfig = ''
+        hl.layout.register("sidebar", {
+          recalculate = function(ctx)
+            local area = ctx.area
+            local count = #ctx.targets
+
+            if count == 0 then return end
+
+            local width = math.min(400, area.w / count)
+
+            for i, target in ipairs(ctx.targets) do
+              target:place({
+                x = area.x + area.w - width * i,
+                y = area.y,
+                w = width,
+                h = area.h,
+              })
+            end
+          end,
+        })
+      '';
     };
 
     home.packages = with pkgs; [

@@ -61,7 +61,6 @@ in {
       kubectl
       lm_sensors
       loupe
-      nautilus
       net-tools
       inputs.nix-alien.packages.${system}.nix-alien
       nodejs
