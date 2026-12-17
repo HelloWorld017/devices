@@ -1,8 +1,8 @@
-{ pkgs, config, ... }:
+{ pkgs, latestPkgs, config, ... }:
 {
   constants.device = "yanamianna";
 
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = latestPkgs.linuxPackages_latest;
   boot.supportedFilesystems = [ "ntfs" ];
 
   # TODO(nixpkgs/linuxPackages_latest): Fix when nginx2root kernel vuln is resolved

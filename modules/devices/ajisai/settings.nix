@@ -1,10 +1,10 @@
-{ pkgs, config, self, ... }:
+{ pkgs, latestPkgs, config, self, ... }:
 {
   imports = [ (self.lib.private "ajisai-network.nix") ];
 
   constants.device = "ajisai";
 
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = latestPkgs.linuxPackages_latest;
 
   # TODO(nixpkgs/linuxPackages_latest): Fix when nginx2root kernel vuln is resolved
   boot.blacklistedKernelModules = [ "sctp" ];

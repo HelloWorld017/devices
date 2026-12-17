@@ -1,4 +1,4 @@
-{ pkgs, config, lib, inputs, ... }:
+{ pkgs, latestPkgs, config, inputs, ... }:
 {
   imports = [
     inputs.keeless.nixosModules.default
@@ -6,7 +6,7 @@
 
   constants.device = "shigureui";
 
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = latestPkgs.linuxPackages_latest;
   boot.supportedFilesystems = [ "ntfs" ];
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
