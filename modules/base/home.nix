@@ -1,6 +1,6 @@
 { inputs, pkgs, lib, config, options, ... }: let
   inherit (lib) genAttrs;
-  passThruAttrs = ["fonts" "gtk" "programs" "qt" "services" "wayland"];
+  passThruAttrs = ["dconf" "fonts" "gtk" "programs" "qt" "services" "wayland"];
   aliasAttrs = passThruAttrs ++ ["file" "configFile" "defaultApplications" "lib"];
 in {
   options = let 

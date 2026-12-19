@@ -1,6 +1,6 @@
 # Default Options
 initial-command = "tmux new -A -s default"
-command = "tmux new"
+command = "tmux-new"
 scrollback-limit = 67108864
 
 # Color & Theme
