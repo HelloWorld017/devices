@@ -22,12 +22,6 @@ in
     };
 
     pkgs.shell.hyprland = {
-      blurVariant = mkOption {
-        type = types.enum [ "drops" "frost" ];
-        default = "frost";
-        description = "Variant of blur";
-      };
-
       scale = mkOption {
         type = float;
         default = 1.5;
@@ -94,17 +88,12 @@ in
                 proportional = true;
                 size = 12;
                 vibrancy = 0.3;
-              }
-              (lib.mkIf (opts.hyprland.blurVariant == "frost") {
-                variant = "frost";
-                passes = 1;
-                noise = 0.2;
-              })
-              (lib.mkIf (opts.hyprland.blurVariant == "drops") {
+
+                # Handled in blurVariant script
                 variant = "drops";
                 passes = 3;
                 noise = 0.14;
-              })
+              }
             ];
 
             wobble = {
@@ -218,27 +207,60 @@ in
         hy3
       ];
 
-      extraConfig = ''
-        hl.layout.register("sidebar", {
-          recalculate = function(ctx)
-            local area = ctx.area
-            local count = #ctx.targets
+      extraConfig = builtins.concatStringsSep "\n" [
+        # Sidebar Layout
+        ''
+          hl.layout.register("sidebar", {
+            recalculate = function(ctx)
+              local area = ctx.area
+              local count = #ctx.targets
 
-            if count == 0 then return end
+              if count == 0 then return end
 
-            local width = math.min(400, area.w / count)
+              local width = math.min(400, area.w / count)
 
-            for i, target in ipairs(ctx.targets) do
-              target:place({
-                x = area.x + area.w - width * i,
-                y = area.y,
-                w = width,
-                h = area.h,
+              for i, target in ipairs(ctx.targets) do
+                target:place({
+                  x = area.x + area.w - width * i,
+                  y = area.y,
+                  w = width,
+                  h = area.h,
+                })
+              end
+            end,
+          })
+        ''
+
+        # Blur Variant
+        ''
+          local updateBlurVariant = (function()
+            local previous
+            return function()
+              local file = io.open("/sys/class/power_supply/AC0/online")
+              if not file then return end
+
+              local battery = file:read("*n") == 0
+              file:close()
+
+              if last == battery then return end
+              last = battery
+
+              hl.config({
+                decoration = {
+                  blur = {
+                    variant = battery and "frost" or "drops",
+                    passes = battery and 1 or 3,
+                    noise = battery and 0.2 or 0.14,
+                  },
+                },
               })
             end
-          end,
-        })
-      '';
+          end)()
+
+          updateBlurVariant()
+          hl.timer(updateBlurVariant, { timeout = 2000, type = "repeat" })
+        ''
+      ];
     };
 
     home.packages = with pkgs; [

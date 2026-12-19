@@ -12,6 +12,7 @@
     ./hyprpaper.nix
     ./keybinds.nix
     ./midnightway.nix
+    ./nautilus.nix
     ./plymouth.nix
     ./screenshot.nix
     ./swayosd.nix
@@ -20,17 +21,11 @@
 
   config = {
     home.packages = with pkgs; [
-      nautilus
       quickshell
     ];
 
     environment.sessionVariables = {
       NIXOS_OZONE_WL = "1";
-    };
-
-    programs.nautilus-open-any-terminal = {
-      enable = true;
-      terminal = "ghostty";
     };
   };
 }
